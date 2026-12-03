@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Instagram seek bar regression check</title>
+<style>
+  .player, video { position: relative; display: block; width: 320px; height: 180px; }
+  .tap-layer { position: absolute; inset: 0; z-index: 1; }
+</style>
+<div class="player"><video></video><div class="tap-layer"></div></div>
+<output>Running</output>
+<script src="../instagram-seek-bar.user.js"></script>
+<script type="module">
+  const first = document.querySelector('.player');
+  const second = first.cloneNode(true);
+  const nextFrame = () => new Promise(requestAnimationFrame);
+  const assert = (condition, message) => { if (!condition) throw Error(message); };
+  try {
+    for (const player of [first, second]) {
+      Object.defineProperty(player.querySelector('video'), 'duration', { value: 60 });
+    }
+    const video = first.querySelector('video');
+    video.dispatchEvent(new Event('loadedmetadata'));
+    first.after(second);
+    await nextFrame();
+    const slider = first.querySelector('input');
+    assert(slider?.max === '60' && second.querySelector('input'), 'Both players need a bar');
+    const playback = first.querySelector('button');
+    assert(playback.ariaLabel === 'Play video', 'Offer play for a paused video');
+    let paused = true;
+    Object.defineProperty(video, 'paused', { get: () => paused });
+    video.play = async () => { paused = false; video.dispatchEvent(new Event('play')); };
+    video.pause = () => { paused = true; video.dispatchEvent(new Event('pause')); };
+    playback.click();
+    assert(!video.paused && playback.ariaLabel === 'Pause video', 'Play the selected video');
+    assert(second.querySelector('button').ariaLabel === 'Play video', 'Each button follows its own video');
+    playback.click();
+    assert(video.paused && playback.ariaLabel === 'Play video', 'Pause the selected video');
+    await video.play();
+    assert(playback.ariaLabel === 'Pause video', 'Follow external playback changes');
+
+    const box = slider.getBoundingClientRect();
+    assert(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === slider,
+      'The native input must receive clicks above the tap layer');
+    slider.value = '45';
+    slider.dispatchEvent(new Event('input'));
+    assert(video.currentTime === 45 && second.querySelector('video').currentTime === 0, 'Seek the selected video');
+    assert(slider.style.getPropertyValue('--played') === '75%', 'Update the filled track while scrubbing');
+    for (const [key, time] of [['ArrowLeft', 40], ['ArrowRight', 45], ['Home', 0], ['ArrowLeft', 0], ['End', 60]]) {
+      slider.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      assert(video.currentTime === time, key + ' should seek to ' + time);
+    }
+
+    video.currentTime = 27;
+    video.dispatchEvent(new Event('timeupdate'));
+    assert(slider.value === '27' && slider.getAttribute('aria-valuetext') === '0:27 / 1:00', 'Show playback progress');
+    video.remove();
+    await nextFrame();
+    assert(!first.querySelector('input'), 'Remove the bar with its video');
+    first.prepend(video);
+    await nextFrame();
+    assert(first.querySelectorAll('input').length === 1, 'Restore one bar when a video returns');
+    document.querySelector('output').textContent = 'Passed';
+  } catch (error) {
+    document.querySelector('output').textContent = error.message;
+    throw error;
+  }
+</script>
