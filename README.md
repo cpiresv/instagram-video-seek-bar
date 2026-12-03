@@ -5,7 +5,7 @@ Adds a play/pause button, a draggable timeline, and elapsed and total time to In
 ## Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
-2. Open the [userscript](https://raw.githubusercontent.com/cpiresv/instagram-video-seek-bar/main/instagram-seek-bar.user.js) and select **Install**.
+2. Open [Instagram Video Seek Bar on Greasy Fork](https://greasyfork.org/en/scripts/608890-instagram-video-seek-bar), select **Install this script**, and confirm in Tampermonkey.
 3. Reload Instagram and open a video.
 
 ## Controls
