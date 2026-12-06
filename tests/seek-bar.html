@@ -37,6 +37,13 @@
     await video.play();
     assert(playback.ariaLabel === 'Pause video', 'Follow external playback changes');
 
+    const bar = slider.parentElement;
+    if (matchMedia('(hover: hover)').matches && !bar.parentElement.matches(':hover')) {
+      assert(getComputedStyle(bar).opacity === '0' && getComputedStyle(bar).pointerEvents === 'none',
+        'An unhovered bar stays hidden and lets clicks through');
+    }
+    slider.focus({ focusVisible: true });
+    assert(getComputedStyle(bar).opacity === '1', 'Keyboard focus reveals the controls');
     const box = slider.getBoundingClientRect();
     assert(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === slider,
       'The native input must receive clicks above the tap layer');

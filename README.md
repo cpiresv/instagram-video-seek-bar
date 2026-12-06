@@ -10,6 +10,8 @@ Adds a play/pause button, a draggable timeline, and elapsed and total time to In
 
 ## Controls
 
+Hover over a video to show its controls. They hide when the pointer leaves. Keyboard focus also reveals them, and they stay visible on touch-only devices.
+
 | Action | Control |
 | --- | --- |
 | Play or pause | Click the button beside the timeline. |

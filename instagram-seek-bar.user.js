@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instagram Video Seek Bar
 // @namespace    local.instagram.seekbar
-// @version      1.2.1
+// @version      1.3.0
 // @description  Play, pause, or drag to seek on Instagram videos. Focus the bar and use the arrow keys to skip five seconds.
 // @homepageURL  https://github.com/cpiresv/instagram-video-seek-bar
 // @supportURL   https://github.com/cpiresv/instagram-video-seek-bar/issues
@@ -75,6 +75,11 @@
     .ig-video-seek span {
       color: white; font: 550 12px/1.2 system-ui,sans-serif; font-variant-numeric: tabular-nums;
       white-space: nowrap; text-shadow: 0 1px 2px #000a; pointer-events: none;
+    }
+    @media (hover: hover) {
+      :not(:hover) > .ig-video-seek:not(:active):not(:has(:focus-visible)) {
+        opacity: 0; pointer-events: none;
+      }
     }
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
       .ig-video-seek { backdrop-filter: none; background: #262a30; }
